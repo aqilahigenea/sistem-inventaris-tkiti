@@ -6,7 +6,8 @@
   "scripts": {
     "setup": "node setup.js",
     "start": "node app.js",
-    "dev": "node --watch app.js"
+    "dev": "node --watch app.js",
+    "test": "playwright test"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -17,5 +18,8 @@
     "express-session": "^1.18.1",
     "method-override": "^3.0.0",
     "mysql2": "^3.11.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }

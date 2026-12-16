@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<div class="page-head"><div><h2><%= item.id ? 'Edit Satuan' : 'Tambah Satuan' %></h2></div>
+  <a href="/units" class="btn btn-ghost"><%- icon('arrowLeft') %> Kembali</a></div>
+<%- include('../partials/errors') %>
+<div class="card" style="max-width:560px"><div class="card-b">
+  <form method="POST" action="<%= item.id ? '/units/' + item.id + '?_method=PUT' : '/units' %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="nama">Nama satuan *</label><input class="input" id="nama" name="nama" value="<%= item.nama || '' %>" maxlength="50" required autofocus></div>
+    <div class="field"><label for="singkatan">Singkatan *</label><input class="input" id="singkatan" name="singkatan" value="<%= item.singkatan || '' %>" maxlength="20" placeholder="pcs" required></div>
+    <div class="field"><label for="keterangan">Keterangan</label><input class="input" id="keterangan" name="keterangan" value="<%= item.keterangan || '' %>" maxlength="255"></div>
+    <div class="form-actions"><button class="btn btn-primary"><%- icon('check') %> Simpan</button><a href="/units" class="btn btn-ghost">Batal</a></div>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

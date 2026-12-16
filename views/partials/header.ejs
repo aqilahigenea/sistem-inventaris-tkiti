@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Barang TKITI</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#0B1F26">
+  <script>(function(){try{if(localStorage.getItem('tkiti-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/css/app.css?v=4">
+</head>
+<body>
+<% const admin = user.role === 'admin';
+   const nav = (href, label, ic, match) => {
+     const on = href === '/' ? path === '/' : path.startsWith(href);
+     return `<a href="${href}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${icon(ic)}<span>${label}</span>${match || ''}</a>`;
+   }; %>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a href="/" class="brand"><img src="/img/logo-brand.jpg" alt="TKITI Barang" style="border-radius:10px;object-fit:cover"><span><b>TKITI</b><small>Barang</small></span></a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <div class="nav-label">Menu</div>
+      <%- nav('/', 'Dashboard', 'dashboard') %>
+      <div class="nav-label">Modul</div>
+      <%- nav('/items', 'Pengelolaan Barang', 'box', admin && pendingCount ? `<span class="count">${pendingCount}</span>` : '') %>
+      <%- nav('/units', 'Satuan Barang', 'ruler') %>
+      <%- nav('/categories', 'Kategori Barang', 'tag') %>
+      <% if (admin) { %>
+        <div class="nav-label">Administrasi</div>
+        <%- nav('/users', 'Manajemen User', 'users') %>
+      <% } %>
+    </nav>
+    <div class="side-foot">
+      <a href="/profile" style="display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit" title="Profil & Ganti Password">
+        <div class="avatar"><%= initials(user.name) %></div>
+        <div class="who"><b><%= user.name %></b><span><%= user.role === 'admin' ? 'Administrator' : 'User' %></span></div>
+      </a>
+      <form method="POST" action="/logout" style="margin-left:auto">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="icon-btn" title="Keluar" aria-label="Keluar"><%- icon('logout') %></button>
+      </form>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Buka menu"><%- icon('menu') %></button>
+      <% const sec = path === '/' ? 'Dashboard' : path.startsWith('/items') ? 'Pengelolaan Barang' : path.startsWith('/units') ? 'Satuan Barang' : path.startsWith('/categories') ? 'Kategori Barang' : path.startsWith('/users') ? 'Manajemen User' : title; %>
+      <h1><%= sec %></h1>
+      <div class="date"><%- icon('calendar') %><span id="today"></span></div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Ganti tema gelap/terang" title="Ganti tema"><span class="ic-moon"><%- icon('moon') %></span><span class="ic-sun"><%- icon('sun') %></span></button>
+    </header>
+    <div class="content">
+    <% if (flash) { %>
+      <div class="alert toast alert-<%= flash.type === 'success' ? 'success' : 'error' %>" role="status">
+        <%- icon(flash.type === 'success' ? 'check' : 'alert') %><div><%= flash.msg %></div>
+      </div>
+    <% } %>

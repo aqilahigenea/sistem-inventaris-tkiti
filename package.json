@@ -1,0 +1,21 @@
+{
+  "name": "tkiti-barang",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Pengelolaan Barang - Tugas Besar Magang Lab TKITI",
+  "main": "app.js",
+  "scripts": {
+    "setup": "node setup.js",
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "chart.js": "^4.6.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "method-override": "^3.0.0",
+    "mysql2": "^3.11.3"
+  }
+}

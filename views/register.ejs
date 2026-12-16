@@ -1,0 +1,19 @@
+<%- include('partials/auth-head') %>
+      <h2>Buat akun baru</h2>
+      <p>Daftar untuk dapat melaporkan kerusakan perangkat TI kampus.</p>
+      <%- include('partials/errors') %>
+      <form method="POST" action="/register">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label for="name">Nama lengkap</label>
+          <div class="input-icon"><%- icon('user') %><input class="input" id="name" name="name" value="<%= item.name || '' %>" maxlength="100" placeholder="Nama sesuai identitas" required autofocus></div></div>
+        <div class="field"><label for="email">Email</label>
+          <div class="input-icon"><%- icon('mail') %><input class="input" id="email" type="email" name="email" value="<%= item.email || '' %>" maxlength="150" placeholder="nama@kampus.ac.id" autocomplete="username" required></div></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="input-icon"><%- icon('lock') %><input class="input" id="password" type="password" name="password" minlength="6" maxlength="72" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+            <button type="button" class="toggle" data-toggle-pass="password" aria-label="Tampilkan password"><%- icon('eye') %></button></div></div>
+        <div class="field"><label for="password2">Ulangi password</label>
+          <div class="input-icon"><%- icon('lock') %><input class="input" id="password2" type="password" name="password2" minlength="6" maxlength="72" placeholder="Ketik ulang password" autocomplete="new-password" required></div></div>
+        <button class="btn btn-primary btn-block">Daftar <%- icon('arrowRight') %></button>
+      </form>
+      <div class="auth-alt">Sudah punya akun? <a href="/login"><b>Masuk</b></a></div>
+<%- include('partials/auth-foot') %>

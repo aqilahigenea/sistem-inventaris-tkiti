@@ -1,0 +1,86 @@
+<%- include('../partials/header') %>
+<% const admin = user.role === 'admin'; const ok = it.verifikasi === 'disetujui'; const mine = it.created_by === user.id; const canEdit = admin || (mine && !ok); const si = stokInfo(it.stok, it.stok_minimum); %>
+<div class="page-head">
+  <div><h2><%= it.nama %></h2><p><span class="mono"><%= it.kode_barang %></span> · <%= it.kategori %></p></div>
+  <div class="actions">
+    <a href="/items" class="btn btn-ghost"><%- icon('arrowLeft') %> Daftar Barang</a>
+    <% if (canEdit) { %><a href="/items/<%= it.id %>/edit" class="btn btn-ghost"><%- icon('edit') %> <%= !admin && it.verifikasi === 'ditolak' ? 'Edit & Ajukan Ulang' : 'Edit' %></a><% } %>
+    <% if (canEdit) { %>
+      <form method="POST" action="/items/<%= it.id %>?_method=DELETE" class="inline" data-confirm="<%= admin ? 'Hapus barang ini?' : 'Batalkan usulan?' %>|<%= it.nama %> akan dihapus permanen.|<%= admin ? 'Hapus' : 'Batalkan' %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger"><%- icon('trash') %> <%= admin ? 'Hapus' : 'Batalkan' %></button></form>
+    <% } %>
+  </div>
+</div>
+<% if (!ok && it.catatan_admin && it.verifikasi === 'ditolak') { %><div class="alert alert-warn"><%- icon('alert') %><div><b>Usulan ditolak.</b> <%= it.catatan_admin %></div></div><% } %>
+<% const pct = !ok ? 0 : it.stok_minimum > 0 ? Math.min(100, Math.round((it.stok / (it.stok_minimum * 2)) * 100)) : (it.stok > 0 ? 100 : 0);
+   const meterCls = it.stok <= 0 ? 'danger' : it.stok <= it.stok_minimum ? 'warn' : ''; %>
+<div class="mini-stats">
+  <div class="card mini"><b><%= ok ? it.stok + ' ' + it.singkatan : '—' %></b><span>Stok saat ini</span>
+    <% if (ok) { %><div class="stok-meter <%= meterCls %>"><i style="width:<%= pct %>%"></i></div><% } %>
+  </div>
+  <div class="card mini"><b><%= it.stok_minimum %></b><span>Stok minimum</span></div>
+  <div class="card mini"><b><%= it.harga_satuan ? rupiah(it.harga_satuan) : '—' %></b><span>Harga satuan</span></div>
+</div>
+<div class="card" style="max-width:880px"><div class="card-b">
+  <div class="actions" style="margin-bottom:18px"><%- include('../partials/badge', { value: it.verifikasi }) %><% if (ok) { %><span class="badge b-<%= si.cls %>">Stok <%= si.label.toLowerCase() %></span><% } %></div>
+  <dl class="info-grid" style="margin:0">
+    <div><dt>Kode barang</dt><dd class="mono"><%= it.kode_barang %></dd></div>
+    <div><dt>Kategori</dt><dd><%= it.kategori %></dd></div>
+    <div><dt>Satuan</dt><dd><%= it.satuan %> (<%= it.singkatan %>)</dd></div>
+    <div><dt>Merek / model</dt><dd><%= it.merek || '—' %></dd></div>
+    <div><dt>Ditambahkan</dt><dd><%= fmt(it.created_at) %></dd></div>
+    <% if (it.pengusul) { %><div><dt>Diusulkan oleh</dt><dd><%= it.pengusul %></dd></div><% } %>
+    <div class="full"><dt>Keterangan</dt><dd style="font-weight:500;white-space:pre-line"><%= it.keterangan || '—' %></dd></div>
+    <% if (it.catatan_admin && it.verifikasi !== 'ditolak') { %><div class="full"><dt>Catatan admin</dt><dd style="font-weight:500"><%= it.catatan_admin %></dd></div><% } %>
+  </dl>
+
+  <% if (admin && it.verifikasi === 'menunggu') { %>
+  <form method="POST" action="/items/<%= it.id %>/verifikasi?_method=PATCH" style="margin-top:22px;border-top:1px solid var(--line, #E3EBEA);padding-top:18px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid-2">
+      <div class="field"><label for="stok">Stok awal (jika disetujui)</label><input class="input" id="stok" type="number" min="0" name="stok" value="0"></div>
+      <div class="field"><label for="catatan">Catatan <span class="muted">(wajib bila menolak)</span></label><input class="input" id="catatan" name="catatan" maxlength="255"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ok" name="verifikasi" value="disetujui"><%- icon('check') %> Setujui</button>
+      <button class="btn btn-danger" name="verifikasi" value="ditolak"><%- icon('x') %> Tolak</button>
+    </div>
+  </form>
+  <% } %>
+
+  <% if (admin && ok) { %>
+  <form method="POST" action="/items/<%= it.id %>/stok?_method=PATCH" style="margin-top:22px;border-top:1px solid var(--line, #E3EBEA);padding-top:18px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid-2" style="max-width:680px">
+      <div class="field"><label for="jumlah">Penyesuaian stok *</label>
+        <input class="input" id="jumlah" name="jumlah" inputmode="numeric" placeholder="+10 atau -3" required>
+        <div class="hint">Positif = barang masuk, negatif = barang keluar.</div></div>
+      <div class="field"><label for="catatanStok">Catatan <span class="muted">(opsional)</span></label>
+        <input class="input" id="catatanStok" name="catatan" maxlength="255" placeholder="Misal: Pengadaan / Dipakai praktikum"></div>
+    </div>
+    <button class="btn btn-primary"><%- icon('check') %> Terapkan Penyesuaian</button>
+  </form>
+  <% } %>
+</div></div>
+
+<% if (ok) { %>
+<div class="card" style="max-width:880px;margin-top:18px">
+  <div class="card-h"><%- icon('history') %><h3>Riwayat Mutasi Stok</h3><span class="sub"><%= logs.length %> catatan terakhir</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Waktu</th><th>Perubahan</th><th>Stok</th><th>Catatan</th><th>Oleh</th></tr></thead>
+    <tbody>
+    <% if (!logs.length) { %><tr><td colspan="5" class="empty">Belum ada riwayat penyesuaian stok.</td></tr><% } %>
+    <% logs.forEach(l => { %>
+      <tr>
+        <td class="muted" style="white-space:nowrap"><%= new Date(l.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
+        <td><span class="badge b-<%= l.delta > 0 ? 'success' : 'danger' %>"><%= l.delta > 0 ? '+' + l.delta : l.delta %> <%= it.singkatan %></span></td>
+        <td class="mono"><%= l.stok_sebelum %> → <b><%= l.stok_sesudah %></b></td>
+        <td><%= l.catatan || '—' %></td>
+        <td><%= l.user_name || 'Sistem' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

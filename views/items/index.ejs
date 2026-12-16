@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+<% const admin = user.role === 'admin'; %>
+<div class="page-head">
+  <div><h2>Pengelolaan Barang</h2>
+    <p><%= admin ? 'Kelola data barang, pantau stok, dan verifikasi usulan dari user.' : 'Lihat daftar barang lab. Butuh barang yang belum ada? Usulkan ke admin.' %></p></div>
+  <div class="actions">
+    <button type="button" onclick="window.print()" class="btn btn-ghost"><%- icon('clipboard') %> Cetak</button>
+    <% if (admin) { %><a href="/items/export.csv<%= qs({ page: '' }) %>" class="btn btn-ghost"><%- icon('download') %> Ekspor CSV</a><% } %>
+    <a href="/items/new" class="btn btn-primary"><%- icon('plus') %> <%= admin ? 'Tambah Barang' : 'Usulkan Barang' %></a>
+  </div>
+</div>
+<div class="card">
+  <form method="GET" class="toolbar">
+    <div class="input-icon"><%- icon('search') %><input class="input" name="q" value="<%= f.q %>" placeholder="Cari nama, kode, atau merek…" aria-label="Cari barang"></div>
+    <select name="satuan" aria-label="Satuan"><option value="">Semua satuan</option>
+      <% units.forEach(u => { %><option value="<%= u.id %>" <%= f.satuan === String(u.id) ? 'selected' : '' %>><%= u.nama %></option><% }) %></select>
+    <select name="stok" aria-label="Stok"><option value="">Semua stok</option>
+      <% [['aman','Aman'],['menipis','Menipis'],['habis','Habis']].forEach(([k, l]) => { %><option value="<%= k %>" <%= f.stok === k ? 'selected' : '' %>><%= l %></option><% }) %></select>
+    <select name="verifikasi" aria-label="Verifikasi"><option value=""><%= admin ? 'Semua verifikasi' : 'Barang & usulan saya' %></option>
+      <% [['disetujui','Disetujui'],['menunggu','Menunggu'],['ditolak','Ditolak']].forEach(([k, l]) => { %><option value="<%= k %>" <%= f.verifikasi === k ? 'selected' : '' %>><%= l %></option><% }) %></select>
+    <button class="btn btn-primary">Terapkan</button>
+    <% if (f.q || f.satuan || f.stok || f.verifikasi) { %><a href="/items" class="btn btn-ghost">Reset</a><% } %>
+  </form>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Barang</th><th>Stok</th><th>Harga satuan</th><th>Status</th><th class="num">Aksi</th></tr></thead>
+    <tbody>
+    <% if (!rows.length) { %><tr><td colspan="5" class="empty"><%- icon('search') %>Tidak ada barang yang cocok.</td></tr><% } %>
+    <% rows.forEach(i => { const ok = i.verifikasi === 'disetujui'; const si = stokInfo(i.stok, i.stok_minimum);
+         const mine = i.created_by === user.id; const canEdit = admin || (mine && !ok); %>
+      <tr>
+        <td><a href="/items/<%= i.id %>" class="cell-main" style="text-decoration:none;color:inherit">
+          <span class="thumb"><%- icon(categoryIcon(i.kategori)) %></span>
+          <span><b><%= i.nama %></b><small class="mono"><%= i.kode_barang %></small><% if (i.merek) { %><small> · <%= i.merek %></small><% } %></span></a></td>
+        <td style="white-space:nowrap"><% if (ok) { %><b><%= i.stok %></b> <%= i.singkatan %> <span class="badge b-<%= si.cls %>" style="margin-left:4px"><%= si.label %></span><% } else { %><span class="muted">—</span><% } %></td>
+        <td><%= rupiah(i.harga_satuan) %></td>
+        <td><%- include('../partials/badge', { value: i.verifikasi }) %><% if (!admin && mine && !ok) { %> <small class="muted">usulan saya</small><% } %></td>
+        <td class="num" style="white-space:nowrap">
+          <% if (admin && ok) { %><button type="button" class="btn btn-ghost btn-sm" data-stok-id="<%= i.id %>" data-stok-name="<%= i.nama %>" data-stok-val="<%= i.stok %>" data-stok-unit="<%= i.singkatan %>" title="Sesuaikan stok">± Stok</button><% } %>
+          <a href="/items/<%= i.id %>" class="btn btn-ghost btn-sm"><%- icon('eye') %> <%= admin && i.verifikasi === 'menunggu' ? 'Tinjau' : 'Detail' %></a>
+          <% if (canEdit) { %>
+            <a href="/items/<%= i.id %>/edit" class="btn btn-ghost btn-sm" aria-label="Edit"><%- icon('edit') %></a>
+            <form method="POST" action="/items/<%= i.id %>?_method=DELETE" class="inline" data-confirm="<%= admin ? 'Hapus barang ini?' : 'Batalkan usulan?' %>|<%= i.nama %> akan dihapus permanen.|<%= admin ? 'Hapus' : 'Batalkan' %>">
+              <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger btn-sm" aria-label="Hapus"><%- icon('trash') %></button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <%- include('../partials/pagination', { pg }) %>
+</div>
+<% if (admin) { %>
+<dialog id="stokDialog">
+  <form method="POST" id="stokForm" class="dlg">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="back" value="list">
+    <h3 id="stokItemName">Penyesuaian Stok</h3>
+    <p style="margin-bottom:14px">Stok saat ini: <b id="stokCurrent"></b></p>
+    <div class="field"><label for="stokJumlah">Jumlah (+ masuk / - keluar) *</label><input class="input" id="stokJumlah" name="jumlah" inputmode="numeric" placeholder="Contoh: +10 atau -3" required></div>
+    <div class="field"><label for="stokCatatan">Catatan <span class="muted">(opsional)</span></label><input class="input" id="stokCatatan" name="catatan" maxlength="255" placeholder="Misal: Pengadaan baru / Dipakai lab"></div>
+    <div class="row">
+      <button type="button" class="btn btn-ghost" id="stokCancel">Batal</button>
+      <button class="btn btn-primary">Simpan Stok</button>
+    </div>
+  </form>
+</dialog>
+<% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div><h2>Profil Saya</h2><p>Informasi akun dan pengaturan password.</p></div>
+  <a href="/" class="btn btn-ghost"><%- icon('arrowLeft') %> Kembali</a>
+</div>
+<%- include('partials/errors') %>
+<div class="card" style="max-width:620px;margin-bottom:18px"><div class="card-b">
+  <dl class="info-grid" style="margin:0">
+    <div><dt>Nama lengkap</dt><dd><%= profile.name %></dd></div>
+    <div><dt>Email</dt><dd class="mono"><%= profile.email %></dd></div>
+    <div><dt>Peran</dt><dd><span class="badge b-primary"><%= profile.role === 'admin' ? 'Administrator' : 'User' %></span></dd></div>
+    <div><dt>Terdaftar</dt><dd><%= fmt(String(profile.created_at).slice(0, 10)) %></dd></div>
+  </dl>
+</div></div>
+
+<div class="card" style="max-width:620px"><div class="card-b">
+  <h3 style="margin-bottom:14px">Ganti Password</h3>
+  <form method="POST" action="/profile/password">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="current_password">Password saat ini *</label>
+      <div class="input-icon"><%- icon('lock') %><input class="input" id="current_password" type="password" name="current_password" required></div></div>
+    <div class="grid-2">
+      <div class="field"><label for="password">Password baru *</label>
+        <div class="input-icon"><%- icon('lock') %><input class="input" id="password" type="password" name="password" minlength="6" maxlength="72" required></div></div>
+      <div class="field"><label for="password2">Konfirmasi password baru *</label>
+        <div class="input-icon"><%- icon('lock') %><input class="input" id="password2" type="password" name="password2" minlength="6" maxlength="72" required></div></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary"><%- icon('check') %> Simpan Password</button></div>
+  </form>
+</div></div>
+<%- include('partials/footer') %>

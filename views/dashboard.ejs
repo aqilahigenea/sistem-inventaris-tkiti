@@ -1,0 +1,133 @@
+<%- include('partials/header') %>
+<% const admin = user.role === 'admin'; const firstName = user.name.split(' ')[0]; %>
+<section class="hello">
+  <div>
+    <h2>Halo, <%= firstName %> 👋</h2>
+    <p><%= admin
+        ? (stats.usulan ? `Ada ${stats.usulan} usulan barang yang menunggu verifikasi.` : (stats.menipis + stats.habis ? `${stats.menipis + stats.habis} barang perlu diisi ulang stoknya.` : 'Semua stok barang dalam kondisi aman.'))
+        : (stats.usulan ? `Anda memiliki ${stats.usulan} usulan yang menunggu verifikasi admin.` : 'Barang yang Anda butuhkan belum ada? Usulkan ke admin.') %></p>
+  </div>
+  <div class="actions">
+    <a href="/items/new" class="btn btn-primary"><%- icon('plus') %> <%= admin ? 'Tambah Barang' : 'Usulkan Barang' %></a>
+    <a href="/items" class="btn btn-ghost">Lihat Barang</a>
+  </div>
+</section>
+
+<div class="stats">
+  <% [
+    ['Jenis Barang', stats.jenis, 'box', 'c-brand', '/items?verifikasi=disetujui'],
+    ['Total Stok', stats.totalStok, 'database', 'c-ok', '/items?verifikasi=disetujui'],
+    ['Stok Menipis', stats.menipis, 'alert', 'c-warn', '/items?stok=menipis'],
+    ['Stok Habis', stats.habis, 'x', 'c-danger', '/items?stok=habis'],
+    [admin ? 'Usulan Menunggu' : 'Usulan Saya', stats.usulan, 'clipboard', 'c-info', '/items?verifikasi=menunggu'],
+  ].forEach(([label, val, ic, cls, href]) => { %>
+    <a href="<%= href %>" class="card stat">
+      <div class="top"><span><%= label %></span><span class="chip <%= cls %>"><%- icon(ic) %></span></div>
+      <div class="val"><%= val %></div>
+    </a>
+  <% }) %>
+</div>
+
+<div class="charts">
+  <div class="card">
+    <div class="card-h"><h3>Barang per Kategori</h3><span class="sub"><%= stats.jenis %> jenis</span></div>
+    <div class="card-b"><div class="chart-box"><canvas id="chKategori" aria-label="Grafik barang per kategori" role="img"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Kondisi Stok</h3></div>
+    <div class="card-b donut">
+      <div class="chart-box"><canvas id="chStok" aria-label="Grafik kondisi stok" role="img"></canvas></div>
+      <div class="legend" id="legendStok"></div>
+    </div>
+  </div>
+</div>
+
+<div class="charts-2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-h"><h3>Barang per Satuan</h3></div>
+    <div class="card-b"><div class="chart-box" style="height:280px"><canvas id="chSatuan" aria-label="Grafik barang per satuan" role="img"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Barang Baru · 6 Bulan</h3></div>
+    <div class="card-b"><div class="chart-box" style="height:280px"><canvas id="chBulan" aria-label="Grafik barang baru per bulan" role="img"></canvas></div></div>
+  </div>
+</div>
+
+<div class="charts-2">
+  <div class="card">
+    <div class="card-h"><%- icon('alert') %><h3>Perlu Diisi Ulang</h3><a class="sub" href="/items?stok=menipis">Lihat semua</a></div>
+    <div class="table-wrap"><table><tbody>
+      <% if (!lowStock.length) { %><tr><td class="empty">Tidak ada barang dengan stok menipis.</td></tr><% } %>
+      <% lowStock.forEach(i => { const si = stokInfo(i.stok, i.stok_minimum); %>
+        <tr>
+          <td><a href="/items/<%= i.id %>"><b><%= i.nama %></b></a><br><small class="mono muted"><%= i.kode_barang %></small></td>
+          <td class="num"><b><%= i.stok %></b> <%= i.singkatan %> <span class="badge b-<%= si.cls %>"><%= si.label %></span><br><small class="muted">min. <%= i.stok_minimum %></small></td>
+        </tr>
+      <% }) %>
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><%- icon('clipboard') %><h3><%= admin ? 'Usulan Barang' : 'Usulan Saya' %></h3><a class="sub" href="/items?verifikasi=menunggu">Lihat semua</a></div>
+    <div class="table-wrap"><table><tbody>
+      <% if (!proposals.length) { %><tr><td class="empty">Belum ada usulan.</td></tr><% } %>
+      <% proposals.forEach(p => { %>
+        <tr>
+          <td><a href="/items/<%= p.id %>"><b><%= p.nama %></b></a><br><small class="muted"><%= admin ? (p.pengusul || '—') + ' · ' : '' %><%= p.kategori %> · <%= fmt(p.created_at) %></small></td>
+          <td class="num"><%- include('partials/badge', { value: p.verifikasi }) %></td>
+        </tr>
+      <% }) %>
+    </tbody></table></div>
+  </div>
+</div>
+
+<script src="/vendor/chart/chart.umd.js"></script>
+<script>
+(function () {
+  const charts = <%- JSON.stringify(charts).replace(/</g, '\\u003c') %>;
+  const C = { teal: '#0E9F8E', amber: '#F2A93B', indigo: '#4F6BD8', rose: '#E5606B', slate: '#8DA3A8', mint: '#5DD6C5', violet: '#8A6BD6' };
+  const palette = [C.teal, C.amber, C.indigo, C.rose, C.mint, C.violet, C.slate];
+  Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
+  Chart.defaults.font.size = 12.5;
+  Chart.defaults.color = '#5E7278';
+  const grid = { color: '#EDF2F1', drawBorder: false };
+  const wrap = (l) => (l.length > 12 ? l.split(' ') : l);
+
+  new Chart(document.getElementById('chKategori'), {
+    type: 'bar',
+    data: { labels: charts.kategori.labels, datasets: [{ data: charts.kategori.data, backgroundColor: palette, borderRadius: 8, maxBarThickness: 46 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.y} jenis barang` } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, callback(v) { return wrap(this.getLabelForValue(v)); } } },
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid } } },
+  });
+
+  const kc = [C.teal, C.amber, C.rose];
+  const total = charts.stok.data.reduce((a, b) => a + b, 0);
+  new Chart(document.getElementById('chStok'), {
+    type: 'doughnut',
+    data: { labels: charts.stok.labels, datasets: [{ data: charts.stok.data, backgroundColor: kc, borderWidth: 3, borderColor: '#fff', hoverOffset: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } },
+    plugins: [{ id: 'center', afterDraw(ch) { const { ctx, chartArea: a } = ch; const x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+      ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#0F232A'; ctx.font = "800 28px 'Plus Jakarta Sans', sans-serif"; ctx.fillText(total, x, y + 4);
+      ctx.fillStyle = '#5E7278'; ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif"; ctx.fillText('jenis', x, y + 22); ctx.restore(); } }],
+  });
+  document.getElementById('legendStok').innerHTML = charts.stok.labels.map((l, i) =>
+    `<div><i style="background:${kc[i]}"></i>${l}<b>${charts.stok.data[i]}</b></div>`).join('');
+
+  new Chart(document.getElementById('chSatuan'), {
+    type: 'bar',
+    data: { labels: charts.satuan.labels, datasets: [{ data: charts.satuan.data, backgroundColor: C.teal, borderRadius: 6, barThickness: 18 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.x} jenis barang` } } },
+      scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid }, y: { grid: { display: false } } } },
+  });
+
+  const g = document.getElementById('chBulan').getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 280); grad.addColorStop(0, 'rgba(14,159,142,.28)'); grad.addColorStop(1, 'rgba(14,159,142,0)');
+  new Chart(g, {
+    type: 'line',
+    data: { labels: charts.bulan.labels, datasets: [{ data: charts.bulan.data, borderColor: C.teal, backgroundColor: grad, fill: true, tension: .38, borderWidth: 3, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: C.teal, pointBorderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.y} barang baru` } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid } } },
+  });
+})();
+</script>
+<%- include('partials/footer') %>

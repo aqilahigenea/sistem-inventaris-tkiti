@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="page-head"><div><h2><%= item.id ? 'Edit User' : 'Tambah User' %></h2><p><%= item.id ? 'Kosongkan password bila tidak ingin mengubahnya.' : 'Buat akun baru untuk admin atau user.' %></p></div>
+  <a href="/users" class="btn btn-ghost"><%- icon('arrowLeft') %> Kembali</a></div>
+<%- include('../partials/errors') %>
+<div class="card" style="max-width:680px"><div class="card-b">
+  <form method="POST" action="<%= item.id ? '/users/' + item.id + '?_method=PUT' : '/users' %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid-2">
+      <div class="field"><label for="name">Nama lengkap *</label><input class="input" id="name" name="name" value="<%= item.name || '' %>" maxlength="100" required></div>
+      <div class="field"><label for="email">Email *</label><input class="input" id="email" type="email" name="email" value="<%= item.email || '' %>" maxlength="150" required></div>
+    </div>
+    <div class="field" style="max-width:300px"><label for="role">Peran *</label>
+      <select id="role" name="role"><option value="user" <%= item.role === 'user' ? 'selected' : '' %>>User</option><option value="admin" <%= item.role === 'admin' ? 'selected' : '' %>>Admin</option></select>
+      <div class="hint">Admin dapat mengelola semua data dan akun.</div></div>
+    <div class="grid-2">
+      <div class="field"><label for="password">Password <%= item.id ? '(opsional)' : '*' %></label>
+        <div class="input-icon"><input class="input" style="padding-left:13px" id="password" type="password" name="password" minlength="6" maxlength="72" autocomplete="new-password" <%= item.id ? '' : 'required' %>>
+          <button type="button" class="toggle" data-toggle-pass="password" aria-label="Tampilkan password"><%- icon('eye') %></button></div>
+        <div class="hint">Minimal 6 karakter. Disimpan sebagai hash bcrypt.</div></div>
+      <div class="field"><label for="password2">Ulangi password</label><input class="input" id="password2" type="password" name="password2" maxlength="72" autocomplete="new-password"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary"><%- icon('check') %> Simpan</button><a href="/users" class="btn btn-ghost">Batal</a></div>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

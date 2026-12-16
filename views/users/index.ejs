@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div><h2>Manajemen User</h2><p>Kelola akun admin dan user yang dapat mengakses sistem.</p></div>
+  <a href="/users/new" class="btn btn-primary"><%- icon('plus') %> Tambah User</a>
+</div>
+<div class="card">
+  <form method="GET" class="toolbar">
+    <div class="input-icon"><%- icon('search') %><input class="input" name="q" value="<%= q %>" placeholder="Cari nama atau email…" aria-label="Cari user"></div>
+    <select name="role" aria-label="Peran" onchange="this.form.submit()"><option value="">Semua peran</option>
+      <option value="admin" <%= role === 'admin' ? 'selected' : '' %>>Admin</option><option value="user" <%= role === 'user' ? 'selected' : '' %>>User</option></select>
+    <button class="btn btn-primary">Cari</button>
+    <% if (q || role) { %><a href="/users" class="btn btn-ghost">Reset</a><% } %>
+  </form>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Pengguna</th><th>Peran</th><th>Usulan barang</th><th>Terdaftar</th><th class="num">Aksi</th></tr></thead>
+    <tbody>
+    <% if (!rows.length) { %><tr><td colspan="5" class="empty"><%- icon('users') %>User tidak ditemukan.</td></tr><% } %>
+    <% rows.forEach(u => { const me = u.id === user.id; %>
+      <tr>
+        <td><div class="cell-main"><span class="avatar" style="width:38px;height:38px"><%= initials(u.name) %></span>
+          <span><b><%= u.name %><% if (me) { %> <span class="badge b-primary" style="margin-left:4px">Anda</span><% } %></b><small><%= u.email %></small></span></div></td>
+        <td><%- include('../partials/badge', { value: u.role }) %></td>
+        <td><%= u.jumlah_laporan %></td>
+        <td><%= u.created_at ? fmt(u.created_at.slice(0, 10)) : '-' %></td>
+        <td class="num" style="white-space:nowrap">
+          <a href="/users/<%= u.id %>/edit" class="btn btn-ghost btn-sm"><%- icon('edit') %> Edit</a>
+          <% if (!me) { %>
+          <form method="POST" action="/users/<%= u.id %>?_method=DELETE" class="inline" data-confirm="Hapus akun ini?|Akun <%= u.name %> akan dihapus permanen. Usulan barang yang pernah dibuatnya tetap tersimpan.|Hapus">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger btn-sm" aria-label="Hapus"><%- icon('trash') %></button>
+          </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <%- include('../partials/pagination', { pg }) %>
+</div>
+<%- include('../partials/footer') %>

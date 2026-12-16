@@ -1,0 +1,6 @@
+<% const map = { menunggu: 'warning', disetujui: 'success', aman: 'success', menipis: 'warning', habis: 'danger', baik: 'success', rusak: 'danger', perawatan: 'warning', aktif: 'success', nonaktif: 'secondary',
+     dilaporkan: 'secondary', diproses: 'info', selesai: 'success', ditolak: 'danger',
+     rendah: 'secondary', sedang: 'warning', tinggi: 'danger',
+     rutin: 'info', perbaikan: 'warning', penggantian: 'primary', admin: 'info', user: 'secondary' };
+   const label = value.charAt(0).toUpperCase() + value.slice(1); %>
+<span class="badge b-<%= map[value] || 'secondary' %>"><%= label %></span>

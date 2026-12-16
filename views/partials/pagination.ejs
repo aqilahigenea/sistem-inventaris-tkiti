@@ -1,0 +1,18 @@
+<% if (pg.total > 0) {
+  const link = (n) => path + qs({ page: n > 1 ? String(n) : '' });
+  const nums = [];
+  for (let i = 1; i <= pg.pages; i++) if (i === 1 || i === pg.pages || Math.abs(i - pg.page) <= 1) nums.push(i);
+%>
+<div class="pager">
+  <div>Menampilkan <b><%= pg.from %>–<%= pg.to %></b> dari <b><%= pg.total %></b> data</div>
+  <% if (pg.pages > 1) { %>
+  <nav aria-label="Halaman">
+    <a href="<%= link(pg.page - 1) %>" class="<%= pg.page === 1 ? 'dis' : '' %>" aria-label="Sebelumnya"><%- icon('chevLeft') %></a>
+    <% nums.forEach((n, i) => { if (i > 0 && n - nums[i - 1] > 1) { %><span class="pg gap">…</span><% } %>
+      <a href="<%= link(n) %>" class="<%= n === pg.page ? 'cur' : '' %>"<%= n === pg.page ? ' aria-current=page' : '' %>><%= n %></a>
+    <% }) %>
+    <a href="<%= link(pg.page + 1) %>" class="<%= pg.page === pg.pages ? 'dis' : '' %>" aria-label="Berikutnya"><%- icon('chevRight') %></a>
+  </nav>
+  <% } %>
+</div>
+<% } %>

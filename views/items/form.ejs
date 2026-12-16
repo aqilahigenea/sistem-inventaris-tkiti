@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<% const admin = user.role === 'admin'; %>
+<div class="page-head">
+  <div><h2><%= isNew ? (admin ? 'Tambah Barang' : 'Usulkan Barang') : 'Edit Barang' %></h2>
+    <p><%= admin ? 'Isi data barang lengkap dengan stok awal.' : 'Usulan akan diverifikasi admin. Stok awal diisi admin setelah disetujui.' %></p></div>
+  <a href="<%= isNew ? '/items' : '/items/' + item.id %>" class="btn btn-ghost"><%- icon('arrowLeft') %> Kembali</a>
+</div>
+<%- include('../partials/errors') %>
+<div class="card" style="max-width:780px"><div class="card-b">
+  <form method="POST" action="<%= isNew ? '/items' : '/items/' + item.id + '?_method=PUT' %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid-2">
+      <div class="field" style="grid-column:1/-1"><label for="nama">Nama barang *</label><input class="input" id="nama" name="nama" value="<%= item.nama || '' %>" maxlength="150" placeholder="Contoh: Kabel HDMI 2 m" required autofocus></div>
+      <div class="field"><label for="category_id">Kategori *</label><select id="category_id" name="category_id" required><option value="">— Pilih —</option>
+        <% categories.forEach(c => { %><option value="<%= c.id %>" <%= String(item.category_id) === String(c.id) ? 'selected' : '' %>><%= c.nama %></option><% }) %></select></div>
+      <div class="field"><label for="unit_id">Satuan *</label><select id="unit_id" name="unit_id" required><option value="">— Pilih —</option>
+        <% units.forEach(u => { %><option value="<%= u.id %>" <%= String(item.unit_id) === String(u.id) ? 'selected' : '' %>><%= u.nama %> (<%= u.singkatan %>)</option><% }) %></select></div>
+      <div class="field"><label for="merek">Merek / model</label><input class="input" id="merek" name="merek" value="<%= item.merek || '' %>" maxlength="100"></div>
+      <div class="field"><label for="harga_satuan">Harga satuan (Rp)</label><input class="input" id="harga_satuan" inputmode="numeric" name="harga_satuan" value="<%= item.harga_satuan || '' %>" placeholder="85000"></div>
+      <% if (admin) { %>
+      <div class="field"><label for="kode_barang">Kode barang</label><input class="input" id="kode_barang" name="kode_barang" value="<%= isNew ? (item.kode_barang || '') : item.kode_barang %>" maxlength="50" placeholder="Kosongkan = otomatis (BRG-0001)"></div>
+      <div class="field"><label for="verifikasi">Status verifikasi *</label><select id="verifikasi" name="verifikasi">
+        <% [['disetujui','Disetujui'],['menunggu','Menunggu'],['ditolak','Ditolak']].forEach(([k, l]) => { %><option value="<%= k %>" <%= item.verifikasi === k ? 'selected' : '' %>><%= l %></option><% }) %></select></div>
+      <div class="field"><label for="stok">Stok *</label><input class="input" id="stok" type="number" min="0" name="stok" value="<%= item.stok ?? 0 %>" required></div>
+      <div class="field"><label for="stok_minimum">Stok minimum *</label><input class="input" id="stok_minimum" type="number" min="0" name="stok_minimum" value="<%= item.stok_minimum ?? 0 %>" required><div class="hint">Stok ≤ minimum ditandai “Menipis”.</div></div>
+      <% } %>
+    </div>
+    <div class="field"><label for="keterangan">Keterangan</label><textarea id="keterangan" name="keterangan" maxlength="1000" placeholder="<%= admin ? 'Spesifikasi, lokasi simpan, dll.' : 'Mengapa barang ini dibutuhkan?' %>"><%= item.keterangan || '' %></textarea></div>
+    <% if (admin) { %><div class="field"><label for="catatan_admin">Catatan admin</label><input class="input" id="catatan_admin" name="catatan_admin" value="<%= item.catatan_admin || '' %>" maxlength="255"></div><% } %>
+    <div class="form-actions"><button class="btn btn-primary"><%- icon('check') %> <%= isNew && !admin ? 'Kirim Usulan' : 'Simpan' %></button><a href="<%= isNew ? '/items' : '/items/' + item.id %>" class="btn btn-ghost">Batal</a></div>
+  </form>
+</div></div>
+<%- include('../partials/footer') %>

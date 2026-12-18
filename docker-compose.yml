@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: simpan_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-tkiti_barang}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simpan_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: ${DB_PASS:-rootpassword}
+      DB_NAME: ${DB_NAME:-tkiti_barang}
+      SESSION_SECRET: ${SESSION_SECRET:-ganti-dengan-teks-acak-yang-panjang}
+      SHOW_DEMO: ${SHOW_DEMO:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  mysql_data:

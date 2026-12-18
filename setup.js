@@ -13,6 +13,7 @@ const day = (off) => { const d = new Date(Date.now() + off * 86400000 - new Date
     port: process.env.DB_PORT || 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASS || '',
+    allowPublicKeyRetrieval: true,
     multipleStatements: true,
   });
 

@@ -8,6 +8,7 @@ module.exports = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASS || '',
   database: process.env.DB_NAME || 'tkiti_barang',
+  allowPublicKeyRetrieval: true,
   dateStrings: true,
   connectionLimit: 10,
 });

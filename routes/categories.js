@@ -26,7 +26,7 @@ router.get('/', async (req, res) => {
   const [rows] = await db.query(
     `SELECT c.*, COUNT(i.id) AS jumlah FROM categories c LEFT JOIN items i ON i.category_id=c.id AND i.verifikasi='disetujui'
       WHERE ${where} GROUP BY c.id ORDER BY c.nama LIMIT ? OFFSET ?`, [...params, pg.perPage, pg.offset]);
-  res.render('categories/index', { title: 'Kategori Barang', rows, pg, q });
+  res.render('categories/index', { title: 'Kategori Aset', rows, pg, q });
 });
 
 router.get('/new', requireAdmin, (req, res) => res.render('categories/form', { title: 'Tambah Kategori', item: {}, errors: [] }));
@@ -59,7 +59,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
 
 router.delete('/:id', requireAdmin, async (req, res) => {
   const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM items WHERE category_id=?', [req.params.id]);
-  if (n > 0) req.flash('error', `Kategori masih dipakai oleh ${n} barang. Pindahkan barangnya terlebih dahulu.`);
+  if (n > 0) req.flash('error', `Kategori masih dipakai oleh ${n} aset. Pindahkan asetnya terlebih dahulu.`);
   else { await db.query('DELETE FROM categories WHERE id=?', [req.params.id]); req.flash('success', 'Kategori berhasil dihapus.'); }
   res.redirect('/categories');
 });

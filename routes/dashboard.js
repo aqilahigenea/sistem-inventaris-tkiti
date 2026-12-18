@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
   const charts = {
     kategori: { labels: perKategori.map((r) => r.nama), data: perKategori.map((r) => Number(r.jumlah)) },
     satuan: { labels: perSatuan.map((r) => r.nama), data: perSatuan.map((r) => Number(r.jumlah)) },
-    stok: { labels: ['Aman', 'Menipis', 'Habis'], data: [aman, Number(s.menipis), Number(s.habis)] },
+    stok: { labels: ['Tersedia', 'Terbatas', 'Kosong'], data: [aman, Number(s.menipis), Number(s.habis)] },
     bulan: { labels: months.map((x) => x.label), data: months.map((x) => x.value) },
   };
   const stats = { jenis: s.jenis, totalStok: Number(s.total_stok), menipis: Number(s.menipis), habis: Number(s.habis), usulan: usul.n };

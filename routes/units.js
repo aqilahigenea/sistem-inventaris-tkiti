@@ -29,7 +29,7 @@ router.get('/', async (req, res) => {
   const [rows] = await db.query(
     `SELECT u.*, COUNT(i.id) AS jumlah FROM units u LEFT JOIN items i ON i.unit_id=u.id AND i.verifikasi='disetujui'
       WHERE ${where} GROUP BY u.id ORDER BY u.nama LIMIT ? OFFSET ?`, [...params, pg.perPage, pg.offset]);
-  res.render('units/index', { title: 'Satuan Barang', rows, pg, q });
+  res.render('units/index', { title: 'Satuan Aset', rows, pg, q });
 });
 
 router.get('/new', requireAdmin, (req, res) => res.render('units/form', { title: 'Tambah Satuan', item: {}, errors: [] }));
@@ -60,7 +60,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
 
 router.delete('/:id', requireAdmin, async (req, res) => {
   const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM items WHERE unit_id=?', [req.params.id]);
-  if (n > 0) req.flash('error', `Satuan masih dipakai oleh ${n} barang. Ganti satuan barangnya terlebih dahulu.`);
+  if (n > 0) req.flash('error', `Satuan masih dipakai oleh ${n} aset. Ganti satuan asetnya terlebih dahulu.`);
   else { await db.query('DELETE FROM units WHERE id=?', [req.params.id]); req.flash('success', 'Satuan berhasil dihapus.'); }
   res.redirect('/units');
 });

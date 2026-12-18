@@ -3,10 +3,10 @@
 <div class="page-head">
   <div><h2><%= it.nama %></h2><p><span class="mono"><%= it.kode_barang %></span> · <%= it.kategori %></p></div>
   <div class="actions">
-    <a href="/items" class="btn btn-ghost"><%- icon('arrowLeft') %> Daftar Barang</a>
+    <a href="/items" class="btn btn-ghost"><%- icon('arrowLeft') %> Daftar Aset</a>
     <% if (canEdit) { %><a href="/items/<%= it.id %>/edit" class="btn btn-ghost"><%- icon('edit') %> <%= !admin && it.verifikasi === 'ditolak' ? 'Edit & Ajukan Ulang' : 'Edit' %></a><% } %>
     <% if (canEdit) { %>
-      <form method="POST" action="/items/<%= it.id %>?_method=DELETE" class="inline" data-confirm="<%= admin ? 'Hapus barang ini?' : 'Batalkan usulan?' %>|<%= it.nama %> akan dihapus permanen.|<%= admin ? 'Hapus' : 'Batalkan' %>">
+      <form method="POST" action="/items/<%= it.id %>?_method=DELETE" class="inline" data-confirm="<%= admin ? 'Hapus aset ini?' : 'Batalkan usulan?' %>|<%= it.nama %> akan dihapus permanen.|<%= admin ? 'Hapus' : 'Batalkan' %>">
         <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger"><%- icon('trash') %> <%= admin ? 'Hapus' : 'Batalkan' %></button></form>
     <% } %>
   </div>
@@ -24,7 +24,7 @@
 <div class="card" style="max-width:880px"><div class="card-b">
   <div class="actions" style="margin-bottom:18px"><%- include('../partials/badge', { value: it.verifikasi }) %><% if (ok) { %><span class="badge b-<%= si.cls %>">Stok <%= si.label.toLowerCase() %></span><% } %></div>
   <dl class="info-grid" style="margin:0">
-    <div><dt>Kode barang</dt><dd class="mono"><%= it.kode_barang %></dd></div>
+    <div><dt>Kode aset</dt><dd class="mono"><%= it.kode_barang %></dd></div>
     <div><dt>Kategori</dt><dd><%= it.kategori %></dd></div>
     <div><dt>Satuan</dt><dd><%= it.satuan %> (<%= it.singkatan %>)</dd></div>
     <div><dt>Merek / model</dt><dd><%= it.merek || '—' %></dd></div>
@@ -54,7 +54,7 @@
     <div class="grid-2" style="max-width:680px">
       <div class="field"><label for="jumlah">Penyesuaian stok *</label>
         <input class="input" id="jumlah" name="jumlah" inputmode="numeric" placeholder="+10 atau -3" required>
-        <div class="hint">Positif = barang masuk, negatif = barang keluar.</div></div>
+        <div class="hint">Positif = aset masuk, negatif = aset keluar.</div></div>
       <div class="field"><label for="catatanStok">Catatan <span class="muted">(opsional)</span></label>
         <input class="input" id="catatanStok" name="catatan" maxlength="255" placeholder="Misal: Pengadaan / Dipakai praktikum"></div>
     </div>

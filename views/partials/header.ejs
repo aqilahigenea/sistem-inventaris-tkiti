@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title %> · Barang TKITI</title>
+  <title><%= title %> · SIMPAN</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta name="theme-color" content="#0B1F26">
   <script>(function(){try{if(localStorage.getItem('tkiti-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
@@ -17,14 +17,14 @@
    }; %>
 <div class="shell">
   <aside class="sidebar" id="sidebar">
-    <a href="/" class="brand"><img src="/img/logo-brand.jpg" alt="TKITI Barang" style="border-radius:10px;object-fit:cover"><span><b>TKITI</b><small>Barang</small></span></a>
+    <a href="/" class="brand"><img src="/img/logo-brand.jpg" alt="SIMPAN" style="border-radius:10px;object-fit:cover"><span><b>SIMPAN</b><small>Aset</small></span></a>
     <nav class="nav" aria-label="Navigasi utama">
       <div class="nav-label">Menu</div>
       <%- nav('/', 'Dashboard', 'dashboard') %>
       <div class="nav-label">Modul</div>
-      <%- nav('/items', 'Pengelolaan Barang', 'box', admin && pendingCount ? `<span class="count">${pendingCount}</span>` : '') %>
-      <%- nav('/units', 'Satuan Barang', 'ruler') %>
-      <%- nav('/categories', 'Kategori Barang', 'tag') %>
+      <%- nav('/items', 'Pengelolaan Aset', 'box', admin && pendingCount ? `<span class="count">${pendingCount}</span>` : '') %>
+      <%- nav('/units', 'Satuan Aset', 'ruler') %>
+      <%- nav('/categories', 'Kategori Aset', 'tag') %>
       <% if (admin) { %>
         <div class="nav-label">Administrasi</div>
         <%- nav('/users', 'Manajemen User', 'users') %>
@@ -45,7 +45,7 @@
   <div class="main">
     <header class="topbar">
       <button class="menu-btn" id="menuBtn" aria-label="Buka menu"><%- icon('menu') %></button>
-      <% const sec = path === '/' ? 'Dashboard' : path.startsWith('/items') ? 'Pengelolaan Barang' : path.startsWith('/units') ? 'Satuan Barang' : path.startsWith('/categories') ? 'Kategori Barang' : path.startsWith('/users') ? 'Manajemen User' : title; %>
+      <% const sec = path === '/' ? 'Dashboard' : path.startsWith('/items') ? 'Pengelolaan Aset' : path.startsWith('/units') ? 'Satuan Aset' : path.startsWith('/categories') ? 'Kategori Aset' : path.startsWith('/users') ? 'Manajemen User' : title; %>
       <h1><%= sec %></h1>
       <div class="date"><%- icon('calendar') %><span id="today"></span></div>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="Ganti tema gelap/terang" title="Ganti tema"><span class="ic-moon"><%- icon('moon') %></span><span class="ic-sun"><%- icon('sun') %></span></button>

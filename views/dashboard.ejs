@@ -4,21 +4,21 @@
   <div>
     <h2>Halo, <%= firstName %> 👋</h2>
     <p><%= admin
-        ? (stats.usulan ? `Ada ${stats.usulan} usulan barang yang menunggu verifikasi.` : (stats.menipis + stats.habis ? `${stats.menipis + stats.habis} barang perlu diisi ulang stoknya.` : 'Semua stok barang dalam kondisi aman.'))
-        : (stats.usulan ? `Anda memiliki ${stats.usulan} usulan yang menunggu verifikasi admin.` : 'Barang yang Anda butuhkan belum ada? Usulkan ke admin.') %></p>
+        ? (stats.usulan ? `Ada ${stats.usulan} usulan aset yang menunggu verifikasi.` : (stats.menipis + stats.habis ? `${stats.menipis + stats.habis} aset perlu diisi ulang stoknya.` : 'Semua stok aset dalam kondisi aman.'))
+        : (stats.usulan ? `Anda memiliki ${stats.usulan} usulan yang menunggu verifikasi admin.` : 'Aset yang Anda butuhkan belum ada? Usulkan ke admin.') %></p>
   </div>
   <div class="actions">
-    <a href="/items/new" class="btn btn-primary"><%- icon('plus') %> <%= admin ? 'Tambah Barang' : 'Usulkan Barang' %></a>
-    <a href="/items" class="btn btn-ghost">Lihat Barang</a>
+    <a href="/items/new" class="btn btn-primary"><%- icon('plus') %> <%= admin ? 'Tambah Aset' : 'Usulkan Aset' %></a>
+    <a href="/items" class="btn btn-ghost">Lihat Aset</a>
   </div>
 </section>
 
 <div class="stats">
   <% [
-    ['Jenis Barang', stats.jenis, 'box', 'c-brand', '/items?verifikasi=disetujui'],
+    ['Jenis Aset', stats.jenis, 'box', 'c-brand', '/items?verifikasi=disetujui'],
     ['Total Stok', stats.totalStok, 'database', 'c-ok', '/items?verifikasi=disetujui'],
-    ['Stok Menipis', stats.menipis, 'alert', 'c-warn', '/items?stok=menipis'],
-    ['Stok Habis', stats.habis, 'x', 'c-danger', '/items?stok=habis'],
+    ['Stok Terbatas', stats.menipis, 'alert', 'c-warn', '/items?stok=menipis'],
+    ['Stok Kosong', stats.habis, 'x', 'c-danger', '/items?stok=habis'],
     [admin ? 'Usulan Menunggu' : 'Usulan Saya', stats.usulan, 'clipboard', 'c-info', '/items?verifikasi=menunggu'],
   ].forEach(([label, val, ic, cls, href]) => { %>
     <a href="<%= href %>" class="card stat">
@@ -30,8 +30,8 @@
 
 <div class="charts">
   <div class="card">
-    <div class="card-h"><h3>Barang per Kategori</h3><span class="sub"><%= stats.jenis %> jenis</span></div>
-    <div class="card-b"><div class="chart-box"><canvas id="chKategori" aria-label="Grafik barang per kategori" role="img"></canvas></div></div>
+    <div class="card-h"><h3>Aset per Kategori</h3><span class="sub"><%= stats.jenis %> jenis</span></div>
+    <div class="card-b"><div class="chart-box"><canvas id="chKategori" aria-label="Grafik aset per kategori" role="img"></canvas></div></div>
   </div>
   <div class="card">
     <div class="card-h"><h3>Kondisi Stok</h3></div>
@@ -44,12 +44,12 @@
 
 <div class="charts-2" style="margin-bottom:16px">
   <div class="card">
-    <div class="card-h"><h3>Barang per Satuan</h3></div>
-    <div class="card-b"><div class="chart-box" style="height:280px"><canvas id="chSatuan" aria-label="Grafik barang per satuan" role="img"></canvas></div></div>
+    <div class="card-h"><h3>Aset per Satuan</h3></div>
+    <div class="card-b"><div class="chart-box" style="height:280px"><canvas id="chSatuan" aria-label="Grafik aset per satuan" role="img"></canvas></div></div>
   </div>
   <div class="card">
-    <div class="card-h"><h3>Barang Baru · 6 Bulan</h3></div>
-    <div class="card-b"><div class="chart-box" style="height:280px"><canvas id="chBulan" aria-label="Grafik barang baru per bulan" role="img"></canvas></div></div>
+    <div class="card-h"><h3>Aset Baru · 6 Bulan</h3></div>
+    <div class="card-b"><div class="chart-box" style="height:280px"><canvas id="chBulan" aria-label="Grafik aset baru per bulan" role="img"></canvas></div></div>
   </div>
 </div>
 
@@ -57,7 +57,7 @@
   <div class="card">
     <div class="card-h"><%- icon('alert') %><h3>Perlu Diisi Ulang</h3><a class="sub" href="/items?stok=menipis">Lihat semua</a></div>
     <div class="table-wrap"><table><tbody>
-      <% if (!lowStock.length) { %><tr><td class="empty">Tidak ada barang dengan stok menipis.</td></tr><% } %>
+      <% if (!lowStock.length) { %><tr><td class="empty">Tidak ada aset dengan stok menipis.</td></tr><% } %>
       <% lowStock.forEach(i => { const si = stokInfo(i.stok, i.stok_minimum); %>
         <tr>
           <td><a href="/items/<%= i.id %>"><b><%= i.nama %></b></a><br><small class="mono muted"><%= i.kode_barang %></small></td>
@@ -67,7 +67,7 @@
     </tbody></table></div>
   </div>
   <div class="card">
-    <div class="card-h"><%- icon('clipboard') %><h3><%= admin ? 'Usulan Barang' : 'Usulan Saya' %></h3><a class="sub" href="/items?verifikasi=menunggu">Lihat semua</a></div>
+    <div class="card-h"><%- icon('clipboard') %><h3><%= admin ? 'Usulan Aset' : 'Usulan Saya' %></h3><a class="sub" href="/items?verifikasi=menunggu">Lihat semua</a></div>
     <div class="table-wrap"><table><tbody>
       <% if (!proposals.length) { %><tr><td class="empty">Belum ada usulan.</td></tr><% } %>
       <% proposals.forEach(p => { %>
@@ -95,7 +95,7 @@
   new Chart(document.getElementById('chKategori'), {
     type: 'bar',
     data: { labels: charts.kategori.labels, datasets: [{ data: charts.kategori.data, backgroundColor: palette, borderRadius: 8, maxBarThickness: 46 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.y} jenis barang` } } },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.y} jenis aset` } } },
       scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, callback(v) { return wrap(this.getLabelForValue(v)); } } },
         y: { beginAtZero: true, ticks: { precision: 0 }, grid } } },
   });
@@ -116,7 +116,7 @@
   new Chart(document.getElementById('chSatuan'), {
     type: 'bar',
     data: { labels: charts.satuan.labels, datasets: [{ data: charts.satuan.data, backgroundColor: C.teal, borderRadius: 6, barThickness: 18 }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.x} jenis barang` } } },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.x} jenis aset` } } },
       scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid }, y: { grid: { display: false } } } },
   });
 
@@ -125,7 +125,7 @@
   new Chart(g, {
     type: 'line',
     data: { labels: charts.bulan.labels, datasets: [{ data: charts.bulan.data, borderColor: C.teal, backgroundColor: grad, fill: true, tension: .38, borderWidth: 3, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: C.teal, pointBorderWidth: 2 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.y} barang baru` } } },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.parsed.y} aset baru` } } },
       scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid } } },
   });
 })();

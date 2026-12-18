@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <% const admin = user.role === 'admin'; %>
 <div class="page-head">
-  <div><h2>Kategori Barang</h2><p>Kelompokkan barang agar mudah dicari dan dilaporkan.</p></div>
+  <div><h2>Kategori Aset</h2><p>Kelompokkan aset agar mudah dicari dan dilaporkan.</p></div>
   <% if (admin) { %><a href="/categories/new" class="btn btn-primary"><%- icon('plus') %> Tambah Kategori</a><% } else { %><span class="badge b-secondary">Hanya lihat</span><% } %>
 </div>
 <div class="card">
@@ -11,7 +11,7 @@
     <% if (q) { %><a href="/categories" class="btn btn-ghost">Reset</a><% } %>
   </form>
   <div class="table-wrap"><table>
-    <thead><tr><th>Nama</th><th>Keterangan</th><th>Jumlah barang</th><% if (admin) { %><th class="num">Aksi</th><% } %></tr></thead>
+    <thead><tr><th>Nama</th><th>Keterangan</th><th>Jumlah aset</th><% if (admin) { %><th class="num">Aksi</th><% } %></tr></thead>
     <tbody>
     <% if (!rows.length) { %><tr><td colspan="<%= admin ? 5 : 4 %>" class="empty"><%- icon('tag') %>Belum ada data.</td></tr><% } %>
     <% rows.forEach(r => { %>
@@ -19,7 +19,7 @@
         <td><div class="cell-main"><span class="thumb"><%- icon(categoryIcon(r.nama)) %></span><b><%= r.nama %></b></div></td>
         
         <td class="muted" style="max-width:320px"><%= r.keterangan || '—' %></td>
-        <td><a href="/items?kategori=<%= r.id %>"><b><%= r.jumlah %></b> barang</a></td>
+        <td><a href="/items?kategori=<%= r.id %>"><b><%= r.jumlah %></b> aset</a></td>
         <% if (admin) { %>
         <td class="num" style="white-space:nowrap">
           <a href="/categories/<%= r.id %>/edit" class="btn btn-ghost btn-sm"><%- icon('edit') %> Edit</a>

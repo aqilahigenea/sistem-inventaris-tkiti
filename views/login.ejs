@@ -1,6 +1,6 @@
 <%- include('partials/auth-head') %>
       <h2>Selamat datang kembali</h2>
-      <p>Masuk untuk mengelola data barang atau mengusulkan barang baru.</p>
+      <p>Masuk untuk mengelola data aset atau mengusulkan aset baru.</p>
       <% if (flash) { %><div class="alert toast alert-<%= flash.type === 'success' ? 'success' : 'error' %>"><%- icon(flash.type === 'success' ? 'check' : 'alert') %><div><%= flash.msg %></div></div><% } %>
       <% if (error) { %><div class="alert alert-error" role="alert"><%- icon('alert') %><div><%= error %></div></div><% } %>
       <form method="POST" action="/login">
@@ -13,9 +13,4 @@
         <button class="btn btn-primary btn-block">Masuk <%- icon('arrowRight') %></button>
       </form>
       <div class="auth-alt">Belum punya akun? <a href="/register"><b>Daftar sekarang</b></a></div>
-      <% if (showDemo) { %>
-      <div class="demo"><b>Akun demo</b>
-        Admin: <code>admin@tkiti.test</code> / <code>admin123</code><br>
-        User: <code>user@tkiti.test</code> / <code>user123</code></div>
-      <% } %>
 <%- include('partials/auth-foot') %>

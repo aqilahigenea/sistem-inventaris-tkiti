@@ -70,8 +70,8 @@ async function validate(req, id = 0) {
   const admin = isAdmin(req);
   const d = { nama: t('nama'), category_id: b.category_id, unit_id: b.unit_id, merek: t('merek'), harga_satuan: t('harga_satuan').replace(/[.\s]/g, ''), keterangan: t('keterangan') };
   const errors = [];
-  if (d.nama.length < 3) errors.push('Nama barang wajib diisi (minimal 3 karakter).');
-  else if (d.nama.length > 150) errors.push('Nama barang maksimal 150 karakter.');
+  if (d.nama.length < 3) errors.push('Nama aset wajib diisi (minimal 3 karakter).');
+  else if (d.nama.length > 150) errors.push('Nama aset maksimal 150 karakter.');
   if (!d.category_id || !(await db.query('SELECT id FROM categories WHERE id=?', [d.category_id]))[0].length) errors.push('Kategori wajib dipilih.');
   if (!d.unit_id || !(await db.query('SELECT id FROM units WHERE id=?', [d.unit_id]))[0].length) errors.push('Satuan wajib dipilih.');
   if (d.merek.length > 100) errors.push('Merek maksimal 100 karakter.');
@@ -79,8 +79,8 @@ async function validate(req, id = 0) {
   if (d.keterangan.length > 1000) errors.push('Keterangan maksimal 1000 karakter.');
   if (admin) {
     Object.assign(d, { kode_barang: t('kode_barang'), stok: t('stok'), stok_minimum: t('stok_minimum'), verifikasi: b.verifikasi, catatan_admin: t('catatan_admin') });
-    if (d.kode_barang.length > 50) errors.push('Kode barang maksimal 50 karakter.');
-    else if (d.kode_barang && (await db.query('SELECT id FROM items WHERE kode_barang=? AND id<>?', [d.kode_barang, id]))[0].length) errors.push('Kode barang sudah dipakai.');
+    if (d.kode_barang.length > 50) errors.push('Kode aset maksimal 50 karakter.');
+    else if (d.kode_barang && (await db.query('SELECT id FROM items WHERE kode_barang=? AND id<>?', [d.kode_barang, id]))[0].length) errors.push('Kode aset sudah dipakai.');
     if (!/^\d+$/.test(d.stok) || +d.stok > 1000000) errors.push('Stok harus berupa angka 0 atau lebih.');
     if (!/^\d+$/.test(d.stok_minimum) || +d.stok_minimum > 1000000) errors.push('Stok minimum harus berupa angka 0 atau lebih.');
     if (!VERIF.includes(d.verifikasi)) errors.push('Status verifikasi tidak valid.');
@@ -96,23 +96,23 @@ router.get('/', async (req, res) => {
   const [rows] = await db.query(
     `SELECT i.*, c.nama AS kategori, u.nama AS satuan, u.singkatan, us.name AS pengusul ${FROM} WHERE ${f.where}
       ORDER BY FIELD(i.verifikasi,'menunggu','ditolak','disetujui'), i.kode_barang LIMIT ? OFFSET ?`, [...f.params, pg.perPage, pg.offset]);
-  res.render('items/index', { title: 'Pengelolaan Barang', rows, pg, f, ...(await lookups()) });
+  res.render('items/index', { title: 'Pengelolaan Aset', rows, pg, f, ...(await lookups()) });
 });
 
 router.get('/export.csv', requireAdmin, async (req, res) => {
   const f = filters(req);
   const [rows] = await db.query(`SELECT i.*, c.nama AS kategori, u.nama AS satuan ${FROM} WHERE ${f.where} ORDER BY i.kode_barang`, f.params);
-  sendCsv(res, `barang-tkiti-${new Date().toISOString().slice(0, 10)}.csv`,
+  sendCsv(res, `simpan-aset-${new Date().toISOString().slice(0, 10)}.csv`,
     ['Kode', 'Nama', 'Kategori', 'Satuan', 'Stok', 'Stok Minimum', 'Harga Satuan', 'Merek', 'Verifikasi', 'Keterangan'],
     rows.map((r) => [r.kode_barang, r.nama, r.kategori, r.satuan, r.stok, r.stok_minimum, r.harga_satuan, r.merek, r.verifikasi, r.keterangan]));
 });
 
 router.get('/new', async (req, res) =>
-  res.render('items/form', { title: isAdmin(req) ? 'Tambah Barang' : 'Usulkan Barang', item: { stok: 0, stok_minimum: 0, verifikasi: 'disetujui' }, errors: [], isNew: true, ...(await lookups()) }));
+  res.render('items/form', { title: isAdmin(req) ? 'Tambah Aset' : 'Usulkan Aset', item: { stok: 0, stok_minimum: 0, verifikasi: 'disetujui' }, errors: [], isNew: true, ...(await lookups()) }));
 
 router.post('/', async (req, res) => {
   const { d, errors } = await validate(req);
-  if (errors.length) return res.status(422).render('items/form', { title: isAdmin(req) ? 'Tambah Barang' : 'Usulkan Barang', item: d, errors, isNew: true, ...(await lookups()) });
+  if (errors.length) return res.status(422).render('items/form', { title: isAdmin(req) ? 'Tambah Aset' : 'Usulkan Aset', item: d, errors, isNew: true, ...(await lookups()) });
   const me = req.session.user;
   const admin = isAdmin(req);
   const tmp = (admin && d.kode_barang) || 'TMP-' + crypto.randomBytes(6).toString('hex');
@@ -121,7 +121,7 @@ router.post('/', async (req, res) => {
     [tmp, d.nama, d.category_id, d.unit_id, admin ? d.stok : 0, admin ? d.stok_minimum : 0, d.harga_satuan || null, d.merek || null, d.keterangan || null,
       admin ? d.verifikasi : 'menunggu', admin ? d.catatan_admin || null : null, me.id, todayStr()]);
   if (tmp.startsWith('TMP-')) await db.query("UPDATE items SET kode_barang=CONCAT('BRG-', LPAD(id, 4, '0')) WHERE id=?", [r.insertId]);
-  req.flash('success', admin ? 'Barang berhasil ditambahkan.' : 'Usulan barang terkirim. Admin akan memverifikasinya.');
+  req.flash('success', admin ? 'Aset berhasil ditambahkan.' : 'Usulan aset terkirim. Admin akan memverifikasinya.');
   res.redirect('/items');
 });
 
@@ -139,14 +139,14 @@ router.get('/:id', async (req, res) => {
 router.get('/:id/edit', async (req, res) => {
   const it = await load(req, res, { editing: true });
   if (!it) return;
-  res.render('items/form', { title: 'Edit Barang', item: it, errors: [], isNew: false, ...(await lookups()) });
+  res.render('items/form', { title: 'Edit Aset', item: it, errors: [], isNew: false, ...(await lookups()) });
 });
 
 router.put('/:id', async (req, res) => {
   const old = await load(req, res, { editing: true });
   if (!old) return;
   const { d, errors } = await validate(req, old.id);
-  if (errors.length) return res.status(422).render('items/form', { title: 'Edit Barang', item: { ...old, ...d }, errors, isNew: false, ...(await lookups()) });
+  if (errors.length) return res.status(422).render('items/form', { title: 'Edit Aset', item: { ...old, ...d }, errors, isNew: false, ...(await lookups()) });
   if (isAdmin(req)) {
     await db.query(
       `UPDATE items SET kode_barang=COALESCE(NULLIF(?,''), kode_barang),nama=?,category_id=?,unit_id=?,stok=?,stok_minimum=?,harga_satuan=?,merek=?,keterangan=?,verifikasi=?,catatan_admin=? WHERE id=?`,
@@ -155,7 +155,7 @@ router.put('/:id', async (req, res) => {
     await db.query("UPDATE items SET nama=?,category_id=?,unit_id=?,harga_satuan=?,merek=?,keterangan=?,verifikasi='menunggu',catatan_admin=NULL WHERE id=?",
       [d.nama, d.category_id, d.unit_id, d.harga_satuan || null, d.merek || null, d.keterangan || null, old.id]);
   }
-  req.flash('success', 'Data barang berhasil diperbarui.');
+  req.flash('success', 'Data aset berhasil diperbarui.');
   res.redirect('/items/' + old.id);
 });
 
@@ -168,7 +168,7 @@ router.patch('/:id/verifikasi', requireAdmin, async (req, res) => {
   if (next === 'ditolak' && !catatan) { req.flash('error', 'Isi alasan penolakan pada kolom catatan.'); return res.redirect('/items/' + it.id); }
   const stokAwal = /^\d+$/.test(req.body.stok || '') ? +req.body.stok : 0;
   await db.query("UPDATE items SET verifikasi=?, catatan_admin=NULLIF(?,''), stok=IF(?='disetujui', ?, stok) WHERE id=?", [next, catatan, next, stokAwal, it.id]);
-  req.flash('success', next === 'disetujui' ? 'Usulan disetujui dan masuk ke daftar barang.' : 'Usulan ditolak.');
+  req.flash('success', next === 'disetujui' ? 'Usulan disetujui dan masuk ke daftar aset.' : 'Usulan ditolak.');
   res.redirect('/items/' + it.id);
 });
 
@@ -177,7 +177,7 @@ router.patch('/:id/stok', requireAdmin, async (req, res) => {
   const [[it]] = await db.query("SELECT * FROM items WHERE id=? AND verifikasi='disetujui'", [req.params.id]);
   const delta = String(req.body.jumlah || '').trim();
   const back = req.body.back === 'list' ? '/items' : `/items/${req.params.id}`;
-  if (!it) { req.flash('error', 'Barang tidak ditemukan.'); return res.redirect('/items'); }
+  if (!it) { req.flash('error', 'Aset tidak ditemukan.'); return res.redirect('/items'); }
   if (!/^-?\d+$/.test(delta) || Math.abs(+delta) > 1000000 || +delta === 0) { req.flash('error', 'Masukkan angka penyesuaian, contoh 10 atau -3.'); return res.redirect(back); }
   const d = +delta;
   if (it.stok + d < 0) { req.flash('error', `Stok tidak cukup. Stok saat ini ${it.stok}.`); return res.redirect(back); }
@@ -195,7 +195,7 @@ router.delete('/:id', async (req, res) => {
   const it = await load(req, res, { editing: true });
   if (!it) return;
   await db.query('DELETE FROM items WHERE id=?', [it.id]);
-  req.flash('success', isAdmin(req) ? 'Barang berhasil dihapus.' : 'Usulan dibatalkan.');
+  req.flash('success', isAdmin(req) ? 'Aset berhasil dihapus.' : 'Usulan dibatalkan.');
   res.redirect('/items');
 });
 
